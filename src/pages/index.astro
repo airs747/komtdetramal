@@ -200,6 +200,7 @@ const fallbackJson = JSON.stringify(fallbackCsv).replace(/</g, '\\u003c');
       base.forEach((m) => byStop.set(m.halte, (byStop.get(m.halte) || 0) + 1));
       const ranked = [...byStop.entries()].sort((a, b) => b[1] - a[1]);
       $('stat-top').textContent = ranked.length ? ranked[0][0] : 'Geen';
+      fitText($('stat-top'));
       $('stat-top-count').textContent = ranked.length ? ranked[0][1] + ' meldingen' : '';
 
       // Grafiek: per dag tot 30 dagen, anders per week
@@ -335,6 +336,17 @@ const fallbackJson = JSON.stringify(fallbackCsv).replace(/</g, '\\u003c');
       }
       render();
     }
+
+    // Verkleint de letter tot het langste woord past, zodat een haltenaam niet midden in een woord breekt.
+    function fitText(e: HTMLElement) {
+      e.style.fontSize = '';
+      let size = parseFloat(getComputedStyle(e).fontSize);
+      while (e.scrollWidth > e.clientWidth && size > 10) {
+        size -= 1;
+        e.style.fontSize = size + 'px';
+      }
+    }
+    window.addEventListener('resize', () => fitText($('stat-top')));
 
     function resetChartInfo() {
       const info = $('chart-info');
@@ -500,7 +512,7 @@ const fallbackJson = JSON.stringify(fallbackCsv).replace(/</g, '\\u003c');
       .stat { padding: 10px; gap: 2px; }
       .stat-label { font-size: 11px; line-height: 1.3; }
       .stat-value { font-size: 24px; }
-      .stat-value-small { font-size: 15px; overflow-wrap: anywhere; }
+      .stat-value-small { font-size: 15px; overflow-wrap: normal; min-width: 0; }
       .stat-sub { font-size: 11px; line-height: 1.3; }
       #stat-trend-sub { display: none; }
 
